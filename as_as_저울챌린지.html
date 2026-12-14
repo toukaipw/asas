@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>As ~ As 저울 챌린지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 놀이터 시소처럼 통통 튀는 비교 게임, 중학생이 혼자 15문제를 푸는 놀이
+   IDEA: 저울(시소) — 두 대상의 정도가 같으면 as ~ as, 맞힐 때마다 동물 비교 배지를 모음
+   PICTURE: 고양이와 강아지가 균형 잡힌 시소 위에 앉은 그림, 진행 막대 위를 고양이가 걸어감
+   COLOUR and TYPE: 민트(주색) + 오렌지(강조) + 크림빛 흰 바탕; Jua + Noto Sans KR
+   LAYOUT: 상단 민트 띠와 진행 막대, 가운데 큰 문제 카드, 아래 큰 보기 버튼 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10201d);--ink:light-dark(#173330,#eaf6f3);--soft:light-dark(#587370,#a6c2bd);
+ --mint:#14a38b;--sun:#ff8a3d;--card:light-dark(#effaf7,#1a2e2a);
+ --line:light-dark(#cdeee6,#2f4a45);--ok:light-dark(#0e7c4a,#4ad391);--no:light-dark(#c62828,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+.top{background:linear-gradient(180deg,#14a38b,#2cc4a8);color:#fff;padding:14px max(4vw,14px) 0}
+.top .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;max-width:880px;margin:auto}
+.top h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.05}
+.pill{background:#fff;color:#14866f;border-radius:99px;padding:4px 14px;font-family:Jua;font-size:18px;white-space:nowrap}
+.trail{position:relative;height:62px;max-width:880px;margin:6px auto 0}
+.plank{position:absolute;left:0;right:0;bottom:10px;height:10px;border-radius:5px;background:#d35400;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+#mini{position:absolute;bottom:18px;width:40px;height:34px;left:0;transition:left .6s cubic-bezier(.3,1.4,.5,1)}
+.goal{position:absolute;right:0;bottom:18px;width:34px;height:30px}
+main{max-width:880px;margin:auto;padding:22px max(4vw,14px) 40px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px)}
+.tag{display:inline-block;background:var(--sun);color:#fff;border-radius:10px;padding:2px 12px;font-family:Jua;font-size:17px}
+.q{font-size:clamp(20px,3.4vw,26px);line-height:1.35;margin:14px 0 6px;font-weight:700}
+.given{background:var(--bg);border:3px dashed var(--mint);border-radius:16px;padding:12px 16px;font-size:clamp(19px,3vw,24px);font-weight:700;margin:8px 0 14px}
+.help{color:var(--soft);margin:0 0 14px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:52px;padding:10px 16px}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.big{font-family:Jua;font-size:22px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .08s}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.c1{background:var(--sun)}.c2{background:var(--mint)}.go{background:#173330;color:#fff}
+:root[data-theme=dark] .go{background:#35554f}
+.opt{background:var(--bg);color:var(--ink);border:3px solid var(--line);font-size:18px;text-align:left;font-weight:700}
+.opt:hover{border-color:var(--sun)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,var(--bg))}
+.fb{margin-top:16px;border-radius:16px;padding:14px 16px;font-size:17px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 15%,var(--bg));border:2px solid var(--ok)}
+.fb.ng{background:color-mix(in srgb,var(--no) 13%,var(--bg));border:2px solid var(--no)}
+.fb b.h{font-family:Jua;font-size:22px;font-weight:400}
+.fb .ans{font-weight:700;color:var(--mint)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero svg{width:100%;height:auto;border-radius:16px}
+.hero h2{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px}
+.steps{padding-left:20px;margin:10px 0 16px}.steps li{margin:4px 0}
+input{font:inherit;font-size:18px;width:100%;padding:12px 14px;border-radius:14px;border:3px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:12px}
+input:focus{outline:none;border-color:var(--mint)}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:14px 0}
+.stamp{border-radius:18px;border:3px solid currentColor;padding:10px 6px;text-align:center;font-family:Jua;font-size:15px;line-height:1.2;background:color-mix(in srgb,currentColor 10%,var(--bg))}
+.stamp.off{color:var(--line)!important}.stamp.off span{color:var(--soft)}
+.stamp span{color:var(--ink)}
+.review{border-top:2px solid var(--line);padding:10px 0}
+.review p{margin:2px 0}
+.cert{background:linear-gradient(135deg,#2cc4a8,#9be7d6);color:#173330;border-radius:22px;padding:22px;text-align:center}
+.cert h2{margin:0;font-size:clamp(30px,6vw,48px);line-height:1.05}
+.combo{font-family:Jua;color:var(--sun);font-size:20px;min-height:28px;text-align:right}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.btns{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#mini{transition:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="row"><h1>As ~ As 저울 챌린지</h1><span class="pill" id="score">0점</span></div>
+<div class="trail"><div class="plank"></div>
+<svg class="goal" viewBox="0 0 34 30"><path d="M4 15 Q14 3 26 15 Q14 27 4 15 Z" fill="#ffd166"/><path d="M26 15 L33 8 L33 22 Z" fill="#ffd166"/><circle cx="10" cy="13" r="2" fill="#173330"/></svg>
+<svg id="mini" viewBox="0 0 40 34"><ellipse cx="22" cy="22" rx="13" ry="8" fill="#f2a541"/><circle cx="10" cy="15" r="8" fill="#f2a541"/><path d="M4 10 L5 2 L10 8 Z M16 10 L15 2 L10 8 Z" fill="#f2a541"/><circle cx="8" cy="15" r="1.4" fill="#173330"/><circle cx="12.5" cy="15" r="1.4" fill="#173330"/><path d="M34 20 Q40 12 36 6" stroke="#f2a541" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="14" y="27" width="4" height="7" rx="2" fill="#e8952f"/><rect x="26" y="27" width="4" height="7" rx="2" fill="#e8952f"/></svg>
+</div></div>
+<main id="app"></main>
+
+<script>
+{
+// [옳은 문장, 틀린 문장, 틀린 문장, 해설, 뜻]
+const P1=[
+ ["My cat is as heavy as my dog.","My cat is as heavier as my dog.","My cat is as heavily as my dog.","as와 as 사이엔 원급! be동사 뒤라 형용사 heavy","내 고양이는 우리 개만큼 무겁다."],
+ ["Minho runs as fast as a cheetah.","Minho runs as faster as a cheetah.","Minho runs as fast than a cheetah.","as ~ as는 짝꿍! than은 비교급과 짝이에요","민호는 치타만큼 빨리 달린다."],
+ ["She sings as beautifully as a singer.","She sings as beautiful as a singer.","She sings as more beautiful as a singer.","sings(일반동사)를 꾸미니 부사 beautifully","그녀는 가수만큼 아름답게 노래한다."],
+ ["This bag is as light as a feather.","This bag is as lightly as a feather.","This bag is as lighter as a feather.","be동사 뒤 → 형용사 light","이 가방은 깃털만큼 가볍다."],
+ ["You look as happy as a puppy.","You look as happily as a puppy.","You look as happier as a puppy.","look 뒤에는 형용사 happy","너는 강아지만큼 행복해 보인다."],
+ ["He speaks English as fluently as Tom.","He speaks English as fluent as Tom.","He speaks English as fluently than Tom.","speaks를 꾸미는 부사 fluently, as ~ as 짝꿍","그는 Tom만큼 영어를 유창하게 말한다."],
+ ["I have as many books as you.","I have as much books as you.","I have as many book as you.","셀 수 있는 복수명사 books → many","나는 너만큼 많은 책을 가지고 있다."],
+ ["My grandma dances as well as a K-pop star.","My grandma dances as good as a K-pop star.","My grandma dances as better as a K-pop star.","dances를 꾸미는 부사 well (good은 형용사)","우리 할머니는 케이팝 스타만큼 춤을 잘 추신다."]];
+// [주어진 문장, 같은 뜻, 다른 뜻, 다른 뜻, 해설]
+const P2=[
+ ["Seoul is bigger than Busan.","Busan is not as big as Seoul.","Seoul is not as big as Busan.","Busan is as big as Seoul.","A 비교급 than B = B not as 원급 as A"],
+ ["My robot runs faster than me.","I don’t run as fast as my robot.","My robot doesn’t run as fast as me.","I run as fast as my robot.","로봇이 더 빠르다 = 나는 로봇만큼 빠르지 않다"],
+ ["The test was not as easy as I thought.","The test was harder than I thought.","The test was easier than I thought.","The test was as easy as I thought.","생각만큼 쉽지 않았다 = 생각보다 어려웠다"],
+ ["Jisu is not as tall as her mom.","Her mom is taller than Jisu.","Jisu is taller than her mom.","Jisu is as tall as her mom.","지수는 엄마만큼 크지 않다 = 엄마가 지수보다 크다"],
+ ["My cat is as heavy as my dog.","My cat and my dog are the same weight.","My cat is heavier than my dog.","My dog is heavier than my cat.","as ~ as = 정도가 같다 (같은 무게)"],
+ ["Pizza is more popular than salad.","Salad is not as popular as pizza.","Pizza is not as popular as salad.","Salad is more popular than pizza.","피자가 더 인기 = 샐러드는 피자만큼 인기 있지 않다"],
+ ["This movie is not so scary as that one.","That movie is scarier than this one.","This movie is scarier than that one.","This movie is as scary as that one.","not so ~ as = not as ~ as"],
+ ["My brother doesn’t get up as early as me.","I get up earlier than my brother.","My brother gets up earlier than me.","My brother gets up as early as me.","형은 나만큼 일찍 일어나지 않는다 = 내가 더 일찍 일어난다"]];
+const P3=[
+ ["This pizza is three times as big as that one.","This pizza is as three times big as that one.","This pizza is three times as bigger as that one.","배수사는 as 앞에! three times as big as","이 피자는 저 피자보다 세 배 크다."],
+ ["My room is twice as large as yours.","My room is twice large as yours.","My room is as twice large as yours.","twice + as + 원급 + as","내 방은 네 방보다 두 배 넓다."],
+ ["This box is three times heavier than that one.","This box is three times heavy than that one.","This box is three times as heavier as that one.","배수사 + 비교급 + than 으로도 쓸 수 있어요","이 상자는 저 상자보다 세 배 무겁다."],
+ ["Please call me as soon as possible.","Please call me as soon as possibly.","Please call me as sooner as possible.","as + 원급 + as possible","가능한 한 빨리 전화해 주세요."],
+ ["I ran as fast as I could.","I ran as fast as I can.","I ran as faster as I could.","과거 문장(ran)이니 could","나는 가능한 한 빨리 달렸다."],
+ ["Hide as quickly as you can!","Hide as quick as you can!","Hide as quicker as you can!","동사(hide)를 꾸미는 부사 quickly","가능한 한 빨리 숨어!"],
+ ["She studied as hard as she could.","She studied as hard as I can.","She studied as hardly as she could.","주어(she)와 시제(과거) 맞추기! hardly는 ‘거의 ~않다’","그녀는 가능한 한 열심히 공부했다."],
+ ["Your bag is twice as heavy as mine.","Your bag is twice heavy as mine.","Your bag is as heavy twice as mine.","배수사 + as + 원급 + as","네 가방은 내 가방보다 두 배 무겁다."]];
+const BADGE=[["치타처럼","빠르게","#e67e22"],["깃털처럼","가볍게","#5d9cec"],["곰처럼","크게","#8e5a2b"],["꿀벌처럼","부지런히","#f1c40f"],["여우처럼","영리하게","#d35400"],["사자처럼","용감하게","#c0392b"],["돌고래처럼","똑똑하게","#0984e3"],["토끼처럼","재빠르게","#e84393"],["거북이처럼","꾸준히","#16a085"],["판다처럼","귀엽게","#2d3436"],["새처럼","자유롭게","#00b894"],["코끼리처럼","든든하게","#636e72"],["강아지처럼","신나게","#e1a95f"],["고양이처럼","우아하게","#a29bfe"],["올빼미처럼","지혜롭게","#6c5ce7"]];
+const app=document.getElementById('app'),scoreEl=document.getElementById('score'),mini=document.getElementById('mini');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S;let AC=null;
+function beep(ok){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[660,880]:[260,200]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type=ok?'triangle':'sawtooth';g.gain.setValueAtTime(.12,t+i*.1);g.gain.exponentialRampToValueAtTime(.001,t+i*.1+.18);o.connect(g).connect(AC.destination);o.start(t+i*.1);o.stop(t+i*.1+.2)})}catch(e){}}
+function build(){
+  const qs=[];
+  shuf(P1).slice(0,5).forEach(x=>qs.push({t:1,a:x[0],opts:shuf(x.slice(0,3)),why:x[3],ko:x[4]}));
+  shuf(P2).slice(0,5).forEach(x=>qs.push({t:2,given:x[0],a:x[1],opts:shuf(x.slice(1,4)),why:x[4],ko:''}));
+  shuf(P3).slice(0,5).forEach(x=>qs.push({t:3,a:x[0],opts:shuf(x.slice(0,3)),why:x[3],ko:x[4]}));
+  return qs}
+function setCat(){const n=S?S.qs.length:15,i=S?S.i:0,f=Math.min(i/n,1);mini.style.left=`calc(${f*100}% - ${f*76}px)`;scoreEl.textContent=(S?S.score:0)+'점'}
+function heroArt(){return `<svg viewBox="0 0 320 210" role="img" aria-label="균형 잡힌 시소 위의 고양이와 강아지">
+<rect width="320" height="210" fill="#e7f8f3"/><circle cx="270" cy="44" r="24" fill="#ffd166"/>
+<rect x="0" y="172" width="320" height="38" fill="#9ad9a8"/>
+<polygon points="160,176 140,140 180,140" fill="#7f8c8d"/><rect x="30" y="132" width="260" height="10" rx="5" fill="#d35400"/>
+<g transform="translate(78 132)"><ellipse cx="0" cy="-18" rx="26" ry="16" fill="#f2a541"/><circle cx="-22" cy="-34" r="15" fill="#f2a541"/><path d="M-34 -42 L-32 -58 L-22 -46 Z M-12 -44 L-14 -58 L-22 -46 Z" fill="#f2a541"/><circle cx="-27" cy="-36" r="2" fill="#173330"/><circle cx="-17" cy="-36" r="2" fill="#173330"/><path d="M24 -20 Q40 -30 34 -46" stroke="#f2a541" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+<g transform="translate(238 132)"><rect x="-18" y="-16" width="7" height="16" rx="3" fill="#c98b4a"/><rect x="10" y="-16" width="7" height="16" rx="3" fill="#c98b4a"/><ellipse cx="0" cy="-24" rx="24" ry="14" fill="#c98b4a"/><circle cx="22" cy="-40" r="13" fill="#c98b4a"/><ellipse cx="13" cy="-46" rx="5" ry="9" fill="#8a5a2b"/><circle cx="26" cy="-42" r="2" fill="#173330"/><ellipse cx="34" cy="-37" rx="3.5" ry="3" fill="#173330"/><path d="M-22 -28 Q-34 -38 -30 -46" stroke="#c98b4a" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<text x="160" y="60" text-anchor="middle" font-family="Jua" font-size="30" fill="#14866f">as  =  as</text>
+<text x="78" y="166" text-anchor="middle" font-family="Jua" font-size="16" fill="#587370">5 kg</text><text x="242" y="166" text-anchor="middle" font-family="Jua" font-size="16" fill="#587370">5 kg</text></svg>`}
+function start(){
+  setCat();
+  app.innerHTML=`<div class="card hero"><div>${heroArt()}</div><div>
+  <span class="tag">Grammar · 원급 비교</span>
+  <h2>저울을 맞추며<br>비교 배지 모으기!</h2>
+  <p class="help">정답을 맞힐 때마다 고양이가 생선에 한 걸음 다가가고 동물 비교 배지를 받아요. 연속 정답이면 보너스!</p>
+  <ol class="steps"><li><b>STAGE 1</b> as + 원급 + as · 형용사? 부사? (5문제)</li><li><b>STAGE 2</b> not as ~ as = 비교급 than, 같은 뜻 고르기 (5문제)</li><li><b>STAGE 3</b> 배수사 · as ~ as possible (5문제)</li></ol>
+  <label for="nm" class="jua" style="font-size:18px">도전자 이름 (학번 이름)</label>
+  <input id="nm" maxlength="20" placeholder="예) 2125 김배화" autocomplete="off">
+  <button class="big go" id="go" style="width:100%">출발!</button></div></div>`;
+  const nm=document.getElementById('nm');try{nm.value=localStorage.getItem('asas-name')||''}catch(e){}
+  document.getElementById('go').onclick=()=>{const name=nm.value.trim()||'익명 도전자';try{localStorage.setItem('asas-name',name)}catch(e){}
+    S={name,qs:build(),i:0,score:0,combo:0,best:0,right:0,miss:[],t0:Date.now()};show()}}
+function head(q){const names={1:'STAGE 1 · as + 원급 + as',2:'STAGE 2 · 같은 뜻 고르기',3:'STAGE 3 · 배수사 · as ~ as possible'};
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="tag">${names[q.t]}</span><span class="jua" style="font-size:18px">${S.i+1} / ${S.qs.length}</span></div><div class="combo">${S.combo>=2?S.combo+' 연속 정답!':''}</div>`}
+function show(){
+  setCat();
+  if(S.i>=S.qs.length) return end();
+  const q=S.qs[S.i];
+  const tips={1:'as와 as 사이엔 원급! be동사 뒤는 형용사, 일반동사 꾸밈은 부사',2:'A 비교급 than B = B not as 원급 as A',3:'배수사는 as 앞에 · as ~ as possible = as ~ as 주어 can(could)'};
+  app.innerHTML=`<div class="card">${head(q)}<p class="q">${q.t===2?'주어진 문장과 뜻이 같은 문장을 고르세요.':'어법상 옳은 문장을 고르세요.'}</p>
+    ${q.given?`<div class="given">${esc(q.given)}</div>`:''}<p class="help">힌트: ${tips[q.t]}</p>
+    <div style="display:grid;gap:12px">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}">${'①②③'[k]} ${esc(o)}</button>`).join('')}</div><div id="fb"></div></div>`;
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const pick=q.opts[+b.dataset.k],ok=pick===q.a;
+    app.querySelectorAll('[data-k]').forEach(x=>{x.disabled=true;if(q.opts[+x.dataset.k]===q.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+    judge(ok,`정답: <span class="ans">${esc(q.a)}</span>${q.ko?'<br>'+esc(q.ko):''}<br>${esc(q.why)}`,(q.given?'['+q.given+'] ':'')+(ok?q.a:'내가 고른 문장: '+pick))})
+}
+function judge(ok,html,label){
+  beep(ok);
+  if(ok){S.combo++;S.best=Math.max(S.best,S.combo);S.right++;const bonus=S.combo>=2?(S.combo-1)*20:0;S.score+=100+bonus;
+    const d=BADGE[(S.right-1)%BADGE.length];
+    html=`<b class="h">균형 성공! '${esc(d[0])} ${esc(d[1])}' 배지 획득 +${100+bonus}점</b><br>`+html}
+  else{S.combo=0;S.miss.push({label,html});html=`<b class="h">저울이 기울었어요! 해설을 확인해요</b><br>`+html}
+  const fb=document.getElementById('fb');fb.className='fb '+(ok?'ok':'ng');
+  fb.innerHTML=html+`<div style="margin-top:12px"><button class="big go" id="nx" style="width:100%">${S.i+1<S.qs.length?'다음 문제 ▶':'결과 보기 ▶'}</button></div>`;
+  scoreEl.textContent=S.score+'점';
+  const nx=document.getElementById('nx');nx.focus({preventScroll:true});fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+  nx.onclick=()=>{S.i++;show();window.scrollTo({top:0})}}
+function end(){
+  const sec=Math.round((Date.now()-S.t0)/1000),n=S.qs.length;
+  const grade=S.right===n?['완벽한 균형!','원급, not as ~ as, 배수사, as ~ as possible까지 모두 잡았어요.']:S.right>=12?['거의 완벽!','틀린 문제만 다시 확인하면 끝!']:S.right>=8?['균형 잡는 중','as와 as 사이 원급, 비교급 바꿔 쓰기를 다시 떠올려요.']:['다시 균형 잡기','괜찮아요. 아래 오답 노트를 읽고 한 번 더 도전!'];
+  app.innerHTML=`<div class="cert"><span class="jua" style="font-size:18px">${esc(S.name)} 도전자의 기록</span><h2>${grade[0]}</h2>
+   <p class="jua" style="font-size:24px;margin:8px 0 0">${S.score}점 · ${S.right}/${n} 정답 · 최고 ${S.best}연속 · ${Math.floor(sec/60)}분 ${sec%60}초</p><p style="margin:6px 0 0">${grade[1]}</p></div>
+   <h3 class="jua" style="font-size:24px;margin:22px 0 0">나의 비교 배지</h3>
+   <div class="stamps">${BADGE.map((d,k)=>`<div class="stamp ${k<S.right?'':'off'}" style="color:${d[2]}"><span>${esc(d[0])}<br>${esc(d[1])}</span></div>`).join('')}</div>
+   ${S.miss.length?`<h3 class="jua" style="font-size:24px;margin:10px 0 0">오답 노트 (${S.miss.length})</h3>${S.miss.map(m=>`<div class="review"><p><b>${esc(m.label)}</b></p><p>${m.html}</p></div>`).join('')}`:''}
+   <p class="help" style="margin-top:16px">이 화면을 캡처해서 클래스룸에 올려요.</p>
+   <div class="btns"><button class="big c1" id="again">다시 도전 (새 문제)</button><button class="big c2" id="home">처음 화면</button></div>`;
+  document.getElementById('again').onclick=()=>{S={name:S.name,qs:build(),i:0,score:0,combo:0,best:0,right:0,miss:[],t0:Date.now()};show();window.scrollTo({top:0})};
+  document.getElementById('home').onclick=()=>{S=null;start()};
+  S.i=n;setCat()}
+start();
+}
+</script>
+</body>
+</html>
